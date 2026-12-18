@@ -17,20 +17,25 @@ lands the point listed under "must land".
 | `#parity` — lead, XOR card title/sub, second lead, `.try`, gate, `[data-why]` | Parity is a check, not a copy; a missing block is recomputed from the survivors; only one failure is covered | Gate `data-correct="survive"` |
 | `#twice` — lead, `.try`, gate, `[data-why]` | Two independent checks cover two failures; you pay a second drive of capacity | Gate `data-correct="survive"` |
 | `#nested` — lead, `.try`, gate, `[data-why]` | Mirror pairs: one per pair survives, both in one pair dies; compare with RAID 5 on the same four drives | Gate `data-correct="survive"` |
-| `#sandbox` — lead, `.fineprint` | Invitation to build and break; be honest that the speed multipliers are rough | |
+| `#spare` — lead, `.try`, gate, `[data-why]` | A hot spare takes over automatically and costs an idle drive; it is not a backup | Gate `data-correct="auto"` |
+| `#rebuild` — lead, `.try`, `.calc`, visible `.why` | Rebuilds take hours; a second failure during a rebuild is fatal; bigger drives are riskier | Calculator numbers are rough (150 MB/s) |
+| `#bitrot` — lead, widget, visible `.why` | A parity check detects a silent bit flip but cannot tell whether data or parity is wrong | Widget messages live in `js/story.js` |
+| `#sandbox` — lead, `.fineprint` | Invitation to build and break (2–12 drives); be honest that the speed multipliers are rough | |
 | `#backup` — lead + visible `.why` | Deletion is not damage; RAID is not a backup | |
 | `#recap` — lead, five cards, `.sources` | Redundancy is a budget; one-line summary per level | Check the two outbound links still work |
 | Footer | Credit line, repo link | |
 
-## `js/story.js` (XOR widget strings)
+## `js/story.js` (XOR and bit-rot widget strings)
 
-Search for `msg.textContent` and `eq.innerHTML`. Rewrite the three status messages:
+Search for `msg.textContent` and `eq.innerHTML`. Rewrite the status messages:
 
-1. After erasing B — what is gone and what is still available.
-2. During recovery — what equation is being used.
-3. After recovery — why the result is guaranteed correct.
+1. XOR: after erasing B — what is gone and what is still available.
+2. XOR: during recovery — what equation is being used.
+3. XOR: after recovery — why the result is guaranteed correct.
+4. Bit rot: after rotting a bit in A or P, after "Repair A from B and P" in both cases, and the reset message.
 
-Also the button labels `Erase block B` / `Recover B` live in `index.html`.
+Also the button labels (`Erase block B`, `Recover B`, `Rot a bit in A`, `Rot a bit in P`,
+`Repair A from B and P`) live in `index.html`.
 
 ## Strings generated in `js/rig.js` and `js/main.js`
 

@@ -2,13 +2,15 @@
 import { createRig, createPhotos, createMetrics } from './rig.js';
 
 const CONFIGS = {
-  hook:    { level: 'none', drives: 4, photos: 8, size: 4 },
-  mirror:  { level: '1',    drives: 2, photos: 8, size: 4 },
-  stripe:  { level: '0',    drives: 4, photos: 8, size: 4 },
-  parity5: { level: '5',    drives: 4, photos: 8, size: 4 },
-  parity6: { level: '6',    drives: 5, photos: 8, size: 4 },
-  nested:  { level: '10',   drives: 4, photos: 8, size: 4 },
-  backup:  { level: '5',    drives: 4, photos: 8, size: 4 },
+  hook:    { level: 'none', drives: 4, photos: 10, size: 4 },
+  mirror:  { level: '1',    drives: 2, photos: 10, size: 4 },
+  stripe:  { level: '0',    drives: 4, photos: 10, size: 4 },
+  parity5: { level: '5',    drives: 4, photos: 10, size: 4 },
+  parity6: { level: '6',    drives: 5, photos: 10, size: 4 },
+  nested:  { level: '10',   drives: 4, photos: 10, size: 4 },
+  spare:   { level: '5',    drives: 4, photos: 10, size: 4, hotSpare: true },
+  rebuild: { level: '5',    drives: 4, photos: 10, size: 4, rebuildMs: 3200 },
+  backup:  { level: '5',    drives: 4, photos: 10, size: 4 },
 };
 
 /* ---------- guess gates ---------- */
@@ -53,9 +55,9 @@ function initGate(gate) {
 
 function initXor(root) {
   if (!root) return;
-  const BITS = 4;
-  const a = [1, 0, 1, 1];
-  const b = [0, 1, 1, 0];
+  const BITS = 8;
+  const a = [1, 0, 1, 1, 0, 0, 1, 0];
+  const b = [0, 1, 1, 0, 1, 0, 0, 1];
   let erased = false;
   let busy = false;
 
@@ -147,12 +149,118 @@ function initXor(root) {
   paint();
 }
 
+/* ---------- bit rot widget ---------- */
+
+function initRot(root) {
+  if (!root) return;
+  const BITS = 8;
+  const ORIG_A = [1, 0, 1, 1, 0, 0, 1, 0];
+  const B = [0, 1, 1, 0, 1, 0, 0, 1];
+  const ORIG_P = ORIG_A.map((v, i) => v ^ B[i]);
+  const ROT_BIT = 1;
+
+  const rows = {
+    a: root.querySelector('[data-rot-bits="a"]'),
+    b: root.querySelector('[data-rot-bits="b"]'),
+    p: root.querySelector('[data-rot-bits="p"]'),
+  };
+  const eq = root.querySelector('[data-rot-eq]');
+  const msg = root.querySelector('[data-rot-msg]');
+  const btnRotA = root.querySelector('[data-rot-a]');
+  const btnRotP = root.querySelector('[data-rot-p]');
+  const btnRepair = root.querySelector('[data-rot-repair]');
+  const btnReset = root.querySelector('[data-rot-reset]');
+
+  let a = ORIG_A.slice();
+  let p = ORIG_P.slice();
+  let scenario = null;   // 'a' | 'p' — which block rotted
+  let repaired = false;
+
+  const bits = { a: [], b: [], p: [] };
+  Object.keys(rows).forEach(key => {
+    for (let i = 0; i < BITS; i++) {
+      const s = document.createElement('span');
+      s.className = 'bit';
+      s.setAttribute('aria-hidden', 'true');
+      rows[key].appendChild(s);
+      bits[key].push(s);
+    }
+  });
+
+  function paint() {
+    Object.keys(bits).forEach(key => {
+      const vals = key === 'a' ? a : key === 'b' ? B : p;
+      bits[key].forEach((el, i) => {
+        el.textContent = String(vals[i]);
+        el.classList.toggle('is-on', vals[i] === 1);
+        // Mark the rotted bit red (or, after trusting a bad P, the
+        // wrongly rebuilt bit in A).
+        const rottenInA = key === 'a' && i === ROT_BIT && (
+          (scenario === 'a' && !repaired) || (scenario === 'p' && repaired)
+        );
+        const rottenInP = key === 'p' && i === ROT_BIT && scenario === 'p' && !repaired;
+        el.classList.toggle('is-rotten', rottenInA || rottenInP);
+      });
+    });
+
+    const mismatchBit = a.findIndex((v, i) => (v ^ B[i]) !== p[i]);
+    eq.innerHTML = mismatchBit >= 0
+      ? `A <span class="op">\u2295</span> B <span class="op">\u2260</span> P &nbsp; mismatch at bit ${mismatchBit + 1}`
+      : `P = A <span class="op">\u2295</span> B &nbsp; check passes \u2713`;
+
+    btnRotA.hidden = scenario !== null;
+    btnRotP.hidden = scenario !== null;
+    btnRepair.hidden = !(scenario !== null && !repaired);
+    btnReset.hidden = scenario === null;
+  }
+
+  function start(next) {
+    a = ORIG_A.slice();
+    p = ORIG_P.slice();
+    scenario = next;
+    repaired = false;
+    if (next === 'a') a[ROT_BIT] ^= 1;
+    else p[ROT_BIT] ^= 1;
+    paint();
+    msg.textContent = next === 'a'
+      ? 'A bit rotted in A. The check fails \u2014 but a rotted bit in P would look exactly the same. Which block should the controller trust?'
+      : 'A bit rotted in P. The check fails \u2014 but a rotted bit in A would look exactly the same. RAID 5 can see the mismatch, not who caused it.';
+  }
+
+  btnRotA.addEventListener('click', () => start('a'));
+  btnRotP.addEventListener('click', () => start('p'));
+
+  btnRepair.addEventListener('click', () => {
+    if (scenario === null || repaired) return;
+    // Trust P and recompute A = B XOR P, the same algebra RAID uses.
+    a = B.map((v, i) => v ^ p[i]);
+    repaired = true;
+    paint();
+    msg.textContent = scenario === 'a'
+      ? 'Lucky: A was the rotted block, so B \u2295 P rebuilt it. Nothing told the controller that P was the good one \u2014 it guessed right.'
+      : 'P was the rotted block. Trusting it wrote a wrong bit into A \u2014 and now the check passes again, hiding the damage.';
+  });
+
+  btnReset.addEventListener('click', () => {
+    a = ORIG_A.slice();
+    p = ORIG_P.slice();
+    scenario = null;
+    repaired = false;
+    paint();
+    msg.textContent = 'All three blocks agree. Nothing is wrong \u2014 yet.';
+  });
+
+  paint();
+  msg.textContent = 'All three blocks agree. Nothing is wrong \u2014 yet.';
+}
+
 /* ---------- story beats ---------- */
 
 export function initStory() {
   const gateObjects = new Map();
   document.querySelectorAll('[data-gate]').forEach(g => gateObjects.set(g, initGate(g)));
   initXor(document.querySelector('[data-xor]'));
+  initRot(document.querySelector('[data-rot]'));
 
   for (const [name, cfg] of Object.entries(CONFIGS)) {
     const rigHost = document.querySelector(`[data-rig="${name}"]`);

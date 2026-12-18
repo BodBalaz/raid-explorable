@@ -1,4 +1,4 @@
-import { LEVELS, normalizeDrives } from './sim.js';
+import { LEVELS, MIN_DRIVES, MAX_DRIVES, normalizeDrives } from './sim.js';
 import { createRig, createMetrics, fmtTB } from './rig.js';
 import { initStory } from './story.js';
 
@@ -40,8 +40,8 @@ function initSandbox() {
       c.classList.toggle('is-active', on);
       c.setAttribute('aria-pressed', String(on));
     });
-    range.min = String(spec.min);
-    range.max = '8';
+    range.min = String(MIN_DRIVES);
+    range.max = String(MAX_DRIVES);
     range.step = String(spec.step);
     range.value = String(state.drives);
     drivesOut.textContent = String(state.drives);
@@ -53,7 +53,7 @@ function initSandbox() {
       level: state.level,
       drives: state.drives,
       size: state.size,
-      photos: 8,
+      photos: 10,
       interactive: true,
     });
     rig.onChange(s => {
@@ -93,6 +93,30 @@ function initSandbox() {
   mount();
 }
 
+function initRebuildCalc() {
+  const root = document.querySelector('[data-rebuild-calc]');
+  if (!root) return;
+  const range = root.querySelector('[data-rebuild-size]');
+  const out = root.querySelector('[data-rebuild-size-out]');
+  const msg = root.querySelector('[data-rebuild-msg]');
+  if (!range || !out || !msg) return;
+
+  function update() {
+    const tb = Number(range.value);
+    out.textContent = String(tb);
+    // 1 TB = 1,000,000 MB at an average sustained 150 MB/s.
+    const hours = tb * 1000000 / 150 / 3600;
+    const timeText = hours >= 36
+      ? `${hours.toFixed(0)} hours (about ${(hours / 24).toFixed(1)} days)`
+      : `${hours.toFixed(1)} hours`;
+    msg.textContent =
+      `At about 150 MB/s, a ${tb} TB rebuild takes roughly ${timeText}. ` +
+      `The array stays degraded the whole time.`;
+  }
+  range.addEventListener('input', update);
+  update();
+}
+
 function initYear() {
   const y = document.querySelector('[data-year]');
   if (y) y.textContent = String(new Date().getFullYear());
@@ -100,4 +124,5 @@ function initYear() {
 
 initStory();
 initSandbox();
+initRebuildCalc();
 initYear();

@@ -92,8 +92,9 @@ export function createMetrics(host) {
 
 export function createRig(host, options = {}) {
   const opts = Object.assign({
-    level: '5', drives: 4, photos: 8, size: 4,
+    level: '5', drives: 4, photos: 10, size: 4,
     interactive: true, noteOnKill: true,
+    hotSpare: false, rebuildMs: 950,
   }, options);
 
   const state = {
@@ -104,13 +105,17 @@ export function createRig(host, options = {}) {
     dead: new Set(),
     deleted: new Set(),
     rebuilding: false,
+    rebuildTarget: null,
+    rebuildFromSpare: false,
   };
   const listeners = [];
+  let rebuildTimer = null;
 
   host.classList.add('rig');
   host.innerHTML = `
     <div class="rig-top">
       <span class="rig-status" data-status="healthy"><span class="dot"></span><span data-status-text>HEALTHY</span></span>
+      <span class="rig-spare" data-spare hidden></span>
       <span class="rig-actions" data-actions></span>
     </div>
     <div class="rig-bays" data-bays></div>
@@ -118,6 +123,7 @@ export function createRig(host, options = {}) {
   const baysEl = host.querySelector('[data-bays]');
   const statusEl = host.querySelector('[data-status]');
   const statusText = host.querySelector('[data-status-text]');
+  const spareEl = host.querySelector('[data-spare]');
   const actionsEl = host.querySelector('[data-actions]');
   const noteEl = host.querySelector('[data-note]');
 
@@ -138,9 +144,22 @@ export function createRig(host, options = {}) {
     for (const fn of listeners) fn(s, state);
   }
 
+  function cancelRebuild() {
+    if (rebuildTimer) {
+      window.clearTimeout(rebuildTimer);
+      rebuildTimer = null;
+    }
+    state.rebuilding = false;
+    state.rebuildTarget = null;
+    state.rebuildFromSpare = false;
+  }
+
   function toggleDrive(d) {
-    if (!opts.interactive || state.rebuilding) return;
+    if (!opts.interactive) return;
+
     if (state.dead.has(d)) {
+      // The drive currently being rebuilt: ignore clicks until it finishes.
+      if (state.rebuilding && state.rebuildTarget === d) return;
       const s = compute();
       if (s.status === 'failed') {
         note(`Drive ${d + 1} is dead and the array has no surviving copy left to rebuild from. Reset to try again.`, 'bad');
@@ -152,31 +171,58 @@ export function createRig(host, options = {}) {
         }
         return;
       }
+      if (state.rebuilding) return;
       rebuildDrive(d);
       return;
     }
+
+    // Pull a healthy drive. This is allowed during a rebuild too: that is
+    // exactly the risk window a degraded array lives in.
     state.dead.add(d);
     if (opts.noteOnKill) note(`Drive ${d + 1} removed.`);
-    render();
-    emit();
-  }
 
-  function rebuildDrive(d) {
-    if (state.rebuilding) return;
-    state.rebuilding = true;
-    const bay = baysEl.children[d];
-    if (bay) {
-      bay.classList.add('is-rebuilding');
-      bay.querySelectorAll('.cell').forEach((c, i) => c.style.setProperty('--i', i));
-    }
-    note(`Rebuilding drive ${d + 1} from the surviving blocks\u2026`);
-    window.setTimeout(() => {
-      state.dead.delete(d);
-      state.rebuilding = false;
+    if (state.rebuilding && compute().status === 'failed') {
+      cancelRebuild();
       render();
       emit();
-      note(`Drive ${d + 1} rebuilt. Array healthy again.`, 'good');
-    }, 950);
+      note(`Drive ${d + 1} died during the rebuild. The array has failed \u2014 reset to try again.`, 'bad');
+      return;
+    }
+
+    render();
+    emit();
+
+    if (opts.hotSpare) {
+      window.setTimeout(() => {
+        if (state.dead.has(d) && !state.rebuilding && compute().status !== 'failed') {
+          rebuildDrive(d, true);
+        }
+      }, 500);
+    }
+  }
+
+  function rebuildDrive(d, fromSpare = false) {
+    if (state.rebuilding) return;
+    state.rebuilding = true;
+    state.rebuildTarget = d;
+    state.rebuildFromSpare = fromSpare;
+    render();
+    note(fromSpare
+      ? `Hot spare taking over: rebuilding drive ${d + 1}\u2026`
+      : `Rebuilding drive ${d + 1} from the surviving blocks\u2026`);
+    rebuildTimer = window.setTimeout(() => {
+      rebuildTimer = null;
+      if (!state.rebuilding || state.rebuildTarget !== d) return;
+      state.rebuilding = false;
+      state.rebuildTarget = null;
+      state.rebuildFromSpare = false;
+      state.dead.delete(d);
+      render();
+      emit();
+      note(fromSpare
+        ? `Drive ${d + 1} rebuilt from the hot spare. Array healthy again.`
+        : `Drive ${d + 1} rebuilt. Array healthy again.`, 'good');
+    }, opts.rebuildMs);
   }
 
   function render() {
@@ -184,8 +230,14 @@ export function createRig(host, options = {}) {
     baysEl.innerHTML = '';
     for (let d = 0; d < state.n; d++) {
       const deadDrive = state.dead.has(d);
+      const rebuildingThis = state.rebuilding && state.rebuildTarget === d;
       const bay = document.createElement('div');
-      bay.className = 'bay' + (deadDrive ? ' is-dead' : '');
+      bay.className = 'bay' + (deadDrive ? ' is-dead' : '') + (rebuildingThis ? ' is-rebuilding' : '');
+      if (rebuildingThis) {
+        // Pace the cell animation across the configured rebuild time.
+        const step = Math.max(15, (opts.rebuildMs * 0.85) / Math.max(1, state.photos));
+        bay.style.setProperty('--rebuild-step', `${step.toFixed(0)}ms`);
+      }
 
       const face = document.createElement('button');
       face.type = 'button';
@@ -209,6 +261,7 @@ export function createRig(host, options = {}) {
         const cell = row[d];
         const c = document.createElement('span');
         c.className = 'cell';
+        if (rebuildingThis) c.style.setProperty('--i', r);
         if (!cell) {
           c.classList.add('cell--empty');
           c.textContent = '\u00b7';
@@ -236,6 +289,10 @@ export function createRig(host, options = {}) {
     statusText.textContent = s.status.toUpperCase();
     host.dataset.status = s.status;
 
+    spareEl.hidden = !opts.hotSpare;
+    spareEl.dataset.active = String(state.rebuildFromSpare);
+    spareEl.textContent = state.rebuildFromSpare ? 'HOT SPARE ACTIVE' : 'HOT SPARE READY';
+
     actionsEl.innerHTML = '';
     if (opts.interactive) {
       if (s.status === 'degraded' && !state.rebuilding) {
@@ -261,9 +318,9 @@ export function createRig(host, options = {}) {
   }
 
   function reset() {
+    cancelRebuild();
     state.dead.clear();
     state.deleted.clear();
-    state.rebuilding = false;
     note('');
     render();
     emit();
@@ -283,7 +340,7 @@ export function createRig(host, options = {}) {
         if (state.rebuilding) break;
         if (state.dead.has(d)) {
           rebuildDrive(d);
-          await new Promise(r => window.setTimeout(r, 1050));
+          await new Promise(r => window.setTimeout(r, opts.rebuildMs + 100));
         }
       }
     },

@@ -1,4 +1,4 @@
-/* Four Disks — paper page, dark hardware rig */
+/* The Principles of RAID — paper page, dark hardware rig */
 
 :root {
   --paper: #f7f5f0;
@@ -160,6 +160,13 @@ a:hover { color: var(--accent); }
 .rig-status[data-status="failed"] { color: #f58b8b; }
 .rig-status[data-status="failed"] .dot { background: #e05555; box-shadow: 0 0 0 3px rgba(224, 85, 85, .22); }
 
+.rig-spare {
+  font: 600 10px/1 var(--mono); letter-spacing: .12em;
+  color: #9fc6ff; border: 1px solid rgba(127, 176, 255, .4);
+  border-radius: 999px; padding: 4px 8px; white-space: nowrap;
+}
+.rig-spare[data-active="true"] { color: #2a1c05; background: #f0c16a; border-color: #f0c16a; }
+
 .rig-actions { margin-left: auto; display: flex; gap: 8px; }
 
 .rig-bays { display: flex; gap: 10px; margin-top: 12px; align-items: flex-start; flex-wrap: wrap; }
@@ -228,7 +235,7 @@ a:hover { color: var(--accent); }
 
 .bay.is-rebuilding .cell {
   animation: cell-in .5s ease both;
-  animation-delay: calc(var(--i, 0) * 55ms);
+  animation-delay: calc(var(--i, 0) * var(--rebuild-step, 55ms));
 }
 .bay.is-rebuilding .bay-face { border-color: #3fbf86; }
 @keyframes cell-in {
@@ -271,9 +278,10 @@ a:hover { color: var(--accent); }
 /* ---------- photos ---------- */
 
 .photos-host { margin-top: 14px; }
-.photos { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Ten photos span the full width of the rig above: one column each. */
+.photos { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px; }
 .photo {
-  position: relative; margin: 0; width: 78px;
+  position: relative; margin: 0; width: auto; min-width: 0;
   border-radius: 7px; overflow: hidden; background: #fff;
   border: 1px solid var(--rule);
   box-shadow: 0 1px 0 rgba(0, 0, 0, .03);
@@ -327,7 +335,7 @@ a:hover { color: var(--accent); }
 .gate-btn.is-wrong::after { content: " \2717"; }
 
 .why {
-  margin-top: 14px; max-width: 68ch; padding: 14px 16px;
+  margin-top: 14px; width: 100%; padding: 14px 16px;
   background: var(--paper-2); border-radius: 10px;
   color: var(--ink-2); font-size: 17px;
 }
@@ -340,7 +348,7 @@ a:hover { color: var(--accent); }
 /* ---------- XOR widget ---------- */
 
 .xor {
-  margin: 20px 0 8px; max-width: 470px; padding: 18px 18px 14px;
+  margin: 20px 0 8px; width: 100%; padding: 18px 18px 14px;
   background: var(--card); border: 1px solid var(--rule); border-radius: 14px;
   box-shadow: 0 1px 0 rgba(0, 0, 0, .02);
 }
@@ -369,6 +377,22 @@ a:hover { color: var(--accent); }
 }
 .bit.is-recovered { background: #e6f3ec; border-color: var(--ok); color: #1f5c42; animation: pop .3s ease; }
 @keyframes pop { 50% { transform: scale(1.12); } }
+
+/* Centered interactive-bits card (XOR trick + silent corruption) */
+.xor--center {
+  width: 100%; max-width: 520px; margin: 20px auto 8px;
+}
+.xor--center .xor-title,
+.xor--center .xor-sub,
+.xor--center .xor-eq,
+.xor--center .xor-msg { text-align: center; }
+.xor--center .xor-sub { margin-inline: auto; }
+.xor--center .xor-row { justify-content: center; }
+.xor--center .xor-actions { justify-content: center; }
+
+/* Bit-rot widget: the block that quietly changed */
+.bit.is-rotten { background: #f9e8e8; border-color: var(--bad); color: #8c2c2c; }
+.bit.is-rotten.is-on { background: var(--bad); border-color: var(--bad); color: #fff; }
 
 .xor-eq { margin: 14px 0 12px; font: 700 15px/1 var(--mono); color: var(--ink); letter-spacing: .04em; }
 .xor-eq .op { color: var(--accent); }
@@ -403,6 +427,19 @@ select {
 
 .verdict { margin-top: 14px; font-size: 17px; max-width: 68ch; }
 .fineprint { margin-top: 10px; font-size: 13px; color: var(--muted); max-width: 68ch; }
+
+/* ---------- rebuild-time calculator ---------- */
+
+.calc {
+  margin-top: 16px; width: 100%; padding: 14px 16px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 12px;
+}
+.calc label {
+  display: block; font: 600 12px/1.5 var(--mono);
+  letter-spacing: .05em; text-transform: uppercase; color: var(--muted);
+}
+.calc input[type="range"] { width: 100%; margin: 10px 0 8px; }
+.calc-out { margin: 0; font-size: 16px; color: var(--ink-2); }
 
 /* ---------- recap ---------- */
 
@@ -440,7 +477,8 @@ select {
   .bay-flag { display: none; }
   .bay-cells { padding: 4px; gap: 2px; }
   .cell { font-size: 9px; }
-  .photo { width: 68px; }
+  .photos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .xor--center .xor-bits { gap: 4px; }
   .site-nav { gap: 12px; }
   .gate { align-items: flex-start; }
   .lead { font-size: 17.5px; }
@@ -451,7 +489,9 @@ select {
 @media (max-width: 420px) {
   .wrap { padding-inline: 14px; }
   .bit { width: 34px; height: 34px; font-size: 16px; }
-  .photo { width: 60px; }
+  .xor--center .xor-bits { gap: 2px; }
+  .xor--center .bit { width: 28px; height: 28px; font-size: 13px; }
+  .photo figcaption { font-size: 9px; letter-spacing: .02em; }
   .metric dd { font-size: 15px; }
 }
 

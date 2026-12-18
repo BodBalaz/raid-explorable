@@ -47,10 +47,13 @@ export const LEVELS = {
   },
 };
 
+export const MIN_DRIVES = 2;
+export const MAX_DRIVES = 12;
+
 export function normalizeDrives(level, n) {
   const spec = LEVELS[level] || LEVELS['5'];
   let v = Math.round(Number(n) || spec.min);
-  v = Math.min(8, Math.max(2, v));
+  v = Math.min(MAX_DRIVES, Math.max(MIN_DRIVES, v));
   if (spec.step === 2 && v % 2 !== 0) v -= 1;
   if (v < spec.min) v = spec.min;
   return v;

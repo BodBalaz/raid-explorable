@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Four Disks — what RAID actually does</title>
+  <title>The Principles of RAID</title>
   <meta name="description" content="An interactive explanation of RAID: mirroring, striping, XOR parity and everything they cost you.">
   <meta name="theme-color" content="#f7f5f0">
-  <meta property="og:title" content="Four Disks — what RAID actually does">
+  <meta property="og:title" content="The Principles of RAID">
   <meta property="og:description" content="An interactive explanation of RAID: mirroring, striping, XOR parity and everything they cost you.">
   <meta property="og:type" content="website">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -18,7 +18,7 @@
 
 <header class="site-head" id="top">
   <div class="wrap head-inner">
-    <a class="brand" href="#top">Four Disks</a>
+    <a class="brand" href="#top">The Principles of RAID</a>
     <nav class="site-nav" aria-label="Chapters">
       <a href="#hook">Album</a>
       <a href="#copies">Copies</a>
@@ -26,6 +26,9 @@
       <a href="#parity">Parity</a>
       <a href="#twice">Two failures</a>
       <a href="#nested">Mirror pairs</a>
+      <a href="#spare">Hot spare</a>
+      <a href="#rebuild">Rebuild</a>
+      <a href="#bitrot">Bit rot</a>
       <a href="#sandbox">Sandbox</a>
       <a href="#backup">Backup</a>
     </nav>
@@ -34,10 +37,10 @@
 
 <header class="hero wrap">
   <p class="kicker">An explorable about RAID</p>
-  <h1>Four Disks</h1>
-  <p class="hero-sub">What RAID actually buys you &mdash; and what it costs.</p>
-  <p class="hero-lede">Your photo album lives on a small server: eight photos, four drives. Right now nothing is protecting it. Pull a drive and watch what happens.</p>
-  <p class="hero-legend"><span class="lg lg--data">D</span> data <span class="lg lg--mirror">M</span> mirror copy <span class="lg lg--parity">P</span> parity <span class="lg lg--parity2">Q</span> second parity &mdash; click any drive to pull it out</p>
+  <h1>The Principles of RAID</h1>
+  <p class="hero-sub">What RAID actually buys you - and what it costs.</p>
+  <p class="hero-lede">Your photo album lives on a small server: ten photos, four drives. Right now nothing is protecting it. Pull a drive and watch what happens.</p>
+  <p class="hero-legend"><span class="lg lg--data">D</span> data <span class="lg lg--mirror">M</span> mirror copy <span class="lg lg--parity">P</span> parity <span class="lg lg--parity2">Q</span> second parity - click any drive to pull it out</p>
 </header>
 
 <noscript>
@@ -48,23 +51,23 @@
 
   <!-- ============================================================ 00 -->
   <section id="hook" class="beat wrap">
-    <h2><span class="num">00</span> The album</h2>
+    <h2><span class="num">00</span> The album (no RAID)</h2>
     <!-- COPY: rewrite in your own voice -->
-    <p class="lead">Eight photos sit on a four-drive server with no RAID at all. Each drive holds its own photos and nothing else. Pull one out.</p>
+    <p class="lead">Ten photos sit on a four-drive server with no RAID at all. Each drive holds its own photos and nothing else. Pull one out.</p>
 
     <div class="stage">
       <div data-rig="hook"></div>
       <div data-photos="hook" class="photos-host"></div>
     </div>
 
-    <p class="why is-shown">Nothing was corrupted. Those photos were simply on the drive that died &mdash; the other drives never had a copy. Every drive in that rack will fail eventually. The only question is what you still have when it does.</p>
+    <p class="why is-shown">Nothing was corrupted. Those photos were simply on the drive that died - the other drives never had a copy. Every drive in that rack will fail eventually. The only question is what you still have when it does.</p>
   </section>
 
   <!-- ============================================================ 01 -->
   <section id="copies" class="beat wrap">
-    <h2><span class="num">01</span> Copies</h2>
+    <h2><span class="num">01</span> Copies (RAID 1)</h2>
     <p class="lead">The obvious fix: add a second drive and write everything to both. A mirror.</p>
-    <p class="try">Try it &mdash; pull drive 1.</p>
+    <p class="try">Try it - pull drive 1.</p>
 
     <div class="stage">
       <div data-rig="mirror"></div>
@@ -72,22 +75,22 @@
     </div>
 
     <div class="gate" data-gate data-correct="survive">
-      <p class="gate-q">Guess first &mdash; a drive is gone. Does the album survive?</p>
+      <p class="gate-q">Guess first - a drive is gone. Does the album survive?</p>
       <div class="gate-opts">
         <button type="button" class="gate-btn" data-guess="survive" aria-pressed="false">Survives</button>
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">Dies</button>
       </div>
     </div>
-    <p class="why" data-why hidden>All eight photos are still there, because every one of them existed twice. What you spent is half your capacity: two drives' worth of hardware now holds one drive's worth of photos. And you are down to one copy &mdash; pull drive 2 as well and the album goes with it.</p>
+    <p class="why" data-why hidden>All ten photos are still there, because every one of them existed twice. What you spent is half your capacity: two drives' worth of hardware now holds one drive's worth of photos. And you are down to one copy - pull drive 2 as well and the album goes with it.</p>
 
     <div data-metrics="mirror" class="metrics-host"></div>
   </section>
 
   <!-- ============================================================ 02 -->
   <section id="stripes" class="beat wrap">
-    <h2><span class="num">02</span> Stripes</h2>
+    <h2><span class="num">02</span> Stripes (RAID 0)</h2>
     <p class="lead">If copies cost too much, try the opposite. Split every photo into four pieces, one per drive, and let the drives work at the same time. Four drives, four times the hands.</p>
-    <p class="try">Try it &mdash; pull drive 1.</p>
+    <p class="try">Try it - pull drive 1.</p>
 
     <div class="stage">
       <div data-rig="stripe"></div>
@@ -95,23 +98,23 @@
     </div>
 
     <div class="gate" data-gate data-correct="die">
-      <p class="gate-q">Guess first &mdash; one drive is gone, three are fine. Is any photo still readable?</p>
+      <p class="gate-q">Guess first - one drive is gone, three are fine. Is any photo still readable?</p>
       <div class="gate-opts">
         <button type="button" class="gate-btn" data-guess="survive" aria-pressed="false">All of them</button>
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">None of them</button>
       </div>
     </div>
-    <p class="why" data-why hidden>A photo isn't a photo until all four of its pieces are back. One dead drive removes a quarter of every single photo, so all eight are broken &mdash; even though three drives are still perfectly healthy. You got all the speed and all the space, and paid with the only thing that mattered.</p>
+    <p class="why" data-why hidden>A photo isn't a photo until all four of its pieces are back. One dead drive removes a quarter of every single photo, so all ten are broken - even though three drives are still perfectly healthy. You got all the speed and all the space, and paid with the only thing that mattered.</p>
 
     <div data-metrics="stripe" class="metrics-host"></div>
   </section>
 
   <!-- ============================================================ 03 -->
   <section id="parity" class="beat wrap">
-    <h2><span class="num">03</span> The XOR trick</h2>
+    <h2><span class="num">03</span> The XOR trick (RAID 5)</h2>
     <p class="lead">Here is the strange idea that makes RAID 5 possible: you don't store a copy of anything. You store the <em>answer</em> to a question, and when a block goes missing you work backwards to it.</p>
 
-    <div class="xor" data-xor>
+    <div class="xor xor--center" data-xor>
       <h3 class="xor-title">A check, not a copy</h3>
       <p class="xor-sub">Each column is one bit position. <strong>A</strong> and <strong>B</strong> are data blocks; <strong>P</strong> is the parity block. Flip any bit in A or B and watch P follow.</p>
       <div class="xor-board">
@@ -128,7 +131,7 @@
     </div>
 
     <p class="lead">Now put it to work. Four drives: three hold pieces of each photo, the fourth holds a check block for all of them. The check block moves around so no single drive does all the extra work.</p>
-    <p class="try">Try it &mdash; pull drive 2, then press Rebuild.</p>
+    <p class="try">Try it - pull drive 2, then press Rebuild.</p>
 
     <div class="stage">
       <div data-rig="parity5"></div>
@@ -136,22 +139,22 @@
     </div>
 
     <div class="gate" data-gate data-correct="survive">
-      <p class="gate-q">Guess first &mdash; one drive is gone. Are all eight photos still readable?</p>
+      <p class="gate-q">Guess first - one drive is gone. Are all ten photos still readable?</p>
       <div class="gate-opts">
         <button type="button" class="gate-btn" data-guess="survive" aria-pressed="false">Yes</button>
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">No</button>
       </div>
     </div>
-    <p class="why" data-why hidden>The missing piece is recomputed from what's left: XOR the surviving pieces with the check block and the dead drive's block falls out. You kept three drives' worth of space out of four, and survived a failure. One catch &mdash; this works for exactly one dead drive. Pull a second and the algebra has nothing left to stand on.</p>
+    <p class="why" data-why hidden>The missing piece is recomputed from what's left: XOR the surviving pieces with the check block and the dead drive's block falls out. You kept three drives' worth of space out of four, and survived a failure. One catch - this works for exactly one dead drive. Pull a second and the algebra has nothing left to stand on.</p>
 
     <div data-metrics="parity5" class="metrics-host"></div>
   </section>
 
   <!-- ============================================================ 04 -->
   <section id="twice" class="beat wrap">
-    <h2><span class="num">04</span> Two failures</h2>
+    <h2><span class="num">04</span> Two failures (RAID 6)</h2>
     <p class="lead">One equation survives one unknown. Two independent equations survive two. RAID 6 adds a second check block, Q, on top of P.</p>
-    <p class="try">Try it &mdash; pull one drive, then a second, then a third.</p>
+    <p class="try">Try it - pull one drive, then a second, then a third.</p>
 
     <div class="stage">
       <div data-rig="parity6"></div>
@@ -159,22 +162,22 @@
     </div>
 
     <div class="gate" data-gate data-correct="survive">
-      <p class="gate-q">Guess first &mdash; a drive dies. Does the album survive?</p>
+      <p class="gate-q">Guess first - a drive dies. Does the album survive?</p>
       <div class="gate-opts">
         <button type="button" class="gate-btn" data-guess="survive" aria-pressed="false">Survives</button>
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">Dies</button>
       </div>
     </div>
-    <p class="why" data-why hidden>It survives &mdash; and so would a second failure, because Q is a second, independent check. The price is that second check block: on five drives you keep three drives' worth of space, 60% of the raw capacity. Pull a third drive and the two equations can't cover three unknowns. The array fails.</p>
+    <p class="why" data-why hidden>It survives - and so would a second failure, because Q is a second, independent check. The price is that second check block: on five drives you keep three drives' worth of space, 60% of the raw capacity. Pull a third drive and the two equations can't cover three unknowns. The array fails.</p>
 
     <div data-metrics="parity6" class="metrics-host"></div>
   </section>
 
   <!-- ============================================================ 05 -->
   <section id="nested" class="beat wrap">
-    <h2><span class="num">05</span> Mirror pairs</h2>
-    <p class="lead">The last layout isn't a new idea &mdash; it's two of the first ones stacked. Pair the drives into mirrors, then stripe across the pairs. That's RAID 10.</p>
-    <p class="try">Try it &mdash; pull one drive. Then try a second.</p>
+    <h2><span class="num">05</span> Mirror pairs (RAID 10)</h2>
+    <p class="lead">The last layout isn't a new idea - it's two of the first ones stacked. Pair the drives into mirrors, then stripe across the pairs. That's RAID 10.</p>
+    <p class="try">Try it - pull one drive. Then try a second.</p>
 
     <div class="stage">
       <div data-rig="nested"></div>
@@ -182,21 +185,90 @@
     </div>
 
     <div class="gate" data-gate data-correct="survive">
-      <p class="gate-q">Guess first &mdash; a drive dies. Does the album survive?</p>
+      <p class="gate-q">Guess first - a drive dies. Does the album survive?</p>
       <div class="gate-opts">
         <button type="button" class="gate-btn" data-guess="survive" aria-pressed="false">Survives</button>
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">Dies</button>
       </div>
     </div>
-    <p class="why" data-why hidden>Every photo was stored on a pair, so a single dead drive always leaves its partner with a full copy. Now pull that partner too &mdash; drive 1 and drive 2, for example &mdash; and the whole pair is gone, taking every photo with it. RAID 10 can lose half your drives, as long as no two of them are partners. Same four disks as RAID 5: faster writes, half the capacity, and a different way to fail.</p>
+    <p class="why" data-why hidden>Every photo was stored on a pair, so a single dead drive always leaves its partner with a full copy. Now pull that partner too - drive 1 and drive 2, for example - and the whole pair is gone, taking every photo with it. RAID 10 can lose half your drives, as long as no two of them are partners. Same four disks as RAID 5: faster writes, half the capacity, and a different way to fail.</p>
 
     <div data-metrics="nested" class="metrics-host"></div>
   </section>
 
   <!-- ============================================================ 06 -->
+  <section id="spare" class="beat wrap">
+    <h2><span class="num">06</span> Hot spare</h2>
+    <p class="lead">A hot spare is one extra drive installed and powered on, sitting idle. When a drive dies, the controller rebuilds onto the spare by itself - no trip to the server room.</p>
+    <p class="try">Try it - pull drive 2 and wait a moment.</p>
+
+    <div class="stage">
+      <div data-rig="spare"></div>
+      <div data-photos="spare" class="photos-host"></div>
+    </div>
+
+    <div class="gate" data-gate data-correct="auto">
+      <p class="gate-q">Guess first - an array with a hot spare loses a drive. What happens next?</p>
+      <div class="gate-opts">
+        <button type="button" class="gate-btn" data-guess="auto" aria-pressed="false">It rebuilds onto the spare automatically</button>
+        <button type="button" class="gate-btn" data-guess="manual" aria-pressed="false">You must replace the drive by hand first</button>
+      </div>
+    </div>
+    <p class="why" data-why hidden>The spare takes over on its own and the array heals without anyone touching a cable. It is not a backup - it is one extra drive waiting to take over. It shortens the time the array spends degraded, but it costs a full drive's worth of hardware that normally sits empty. And it only covers one failure at a time: if a second drive dies before the rebuild finishes, the array still fails.</p>
+
+    <div data-metrics="spare" class="metrics-host"></div>
+  </section>
+
+  <!-- ============================================================ 07 -->
+  <section id="rebuild" class="beat wrap">
+    <h2><span class="num">07</span> The rebuild window</h2>
+    <p class="lead">Rebuilding a replacement drive takes hours, because every surviving drive has to be read to recompute what was lost. The whole time the array is degraded - one more dead drive away from losing everything.</p>
+    <p class="try">Try it - pull drive 2 and press Rebuild. Then pull another drive before the rebuild finishes.</p>
+
+    <div class="stage">
+      <div data-rig="rebuild"></div>
+      <div data-photos="rebuild" class="photos-host"></div>
+    </div>
+
+    <div class="calc" data-rebuild-calc>
+      <label for="rebuild-size">Rebuilding a <output data-rebuild-size-out>8</output> TB drive at ~150 MB/s</label>
+      <input id="rebuild-size" type="range" data-rebuild-size min="1" max="24" step="1" value="8">
+      <p class="calc-out" data-rebuild-msg aria-live="polite"></p>
+    </div>
+
+    <p class="why is-shown">A RAID 5 rebuild is a race: the surviving drives must all keep working long enough to hand back every block. If one more dies before the rebuild finishes, there is not enough left to reconstruct anything. Bigger drives hold more data and take longer to rebuild, which is why large arrays often use RAID 6 - it survives a second failure during the rebuild - or RAID 10, whose rebuild is a simple copy from a mirror.</p>
+  </section>
+
+  <!-- ============================================================ 08 -->
+  <section id="bitrot" class="beat wrap">
+    <h2><span class="num">08</span> Silent corruption</h2>
+    <p class="lead">RAID assumes a drive either works or is dead. Sometimes a drive keeps answering but quietly returns a wrong bit - bit rot. Parity can notice the mismatch, but it cannot tell whether the data or the parity is the one that rotted.</p>
+
+    <div class="xor xor--center" data-rot>
+      <h3 class="xor-title">A check can't tell who is lying</h3>
+      <p class="xor-sub"><strong>A</strong> and <strong>B</strong> are 8-bit data blocks; <strong>P</strong> is their parity block, written as <strong>P = A &oplus; B</strong>. Rot a bit in one block and see what the check can - and cannot - tell you.</p>
+      <div class="xor-board">
+        <div class="xor-row"><span class="xor-name">A</span><div class="xor-bits" data-rot-bits="a"></div></div>
+        <div class="xor-row"><span class="xor-name">B</span><div class="xor-bits" data-rot-bits="b"></div></div>
+        <div class="xor-row xor-row--p"><span class="xor-name">P</span><div class="xor-bits" data-rot-bits="p"></div></div>
+      </div>
+      <p class="xor-eq" data-rot-eq></p>
+      <div class="xor-actions">
+        <button type="button" class="btn btn--small" data-rot-a>Rot a bit in A</button>
+        <button type="button" class="btn btn--small" data-rot-p>Rot a bit in P</button>
+        <button type="button" class="btn btn--small" data-rot-repair hidden>Repair A from B and P</button>
+        <button type="button" class="btn btn--small btn--ghost" data-rot-reset hidden>Reset</button>
+      </div>
+      <p class="xor-msg" data-rot-msg aria-live="polite"></p>
+    </div>
+
+    <p class="why is-shown">Detecting damage is not the same as fixing it. If A and P disagree, trusting P works only when P is the healthy block. If P was the one that rotted, repairing A from parity quietly writes a wrong value - and then the check passes again, hiding the damage. That is why serious storage adds more than one check: RAID 6 keeps a second, independent parity block, and filesystems like ZFS store a checksum for every block, so the controller has enough evidence to know which copy to trust.</p>
+  </section>
+
+  <!-- ============================================================ 09 -->
   <section id="sandbox" class="beat wrap">
-    <h2><span class="num">06</span> Build your own</h2>
-    <p class="lead">You know the pieces now. Pick a layout, pick how many drives you can afford, and try to break it.</p>
+    <h2><span class="num">09</span> Build your own</h2>
+    <p class="lead">You know the pieces now. Pick a layout, pick how many drives you can afford - from 2 up to 12 - and try to break it.</p>
 
     <div class="sandbox">
       <div class="controls">
@@ -212,7 +284,7 @@
         </fieldset>
         <fieldset class="control">
           <legend>Drives: <output data-drives-out>4</output></legend>
-          <input type="range" data-drives min="3" max="8" step="1" value="4" aria-label="Number of drives">
+          <input type="range" data-drives min="2" max="12" step="1" value="4" aria-label="Number of drives">
         </fieldset>
         <fieldset class="control">
           <legend>Drive size</legend>
@@ -238,9 +310,9 @@
     <p class="fineprint">Speed numbers are rough multipliers for small random I/O on identical drives; real arrays depend on controllers, caches and workload. Capacity and failure tolerance are exact for these models.</p>
   </section>
 
-  <!-- ============================================================ 07 -->
+  <!-- ============================================================ 10 -->
   <section id="backup" class="beat wrap">
-    <h2><span class="num">07</span> RAID is not a backup</h2>
+    <h2><span class="num">10</span> RAID is not a backup</h2>
     <p class="lead">One more thing, and it's the one people get wrong.</p>
 
     <div class="stage">
@@ -251,13 +323,13 @@
       <button type="button" class="btn btn--small" data-delete-photo>Delete photo 3</button>
     </div>
 
-    <p class="why is-shown">Pull a drive and press Rebuild: the data comes back, because parity was holding enough information to reconstruct it. Now delete photo 3 and pull a drive and rebuild again &mdash; nothing brings that photo back. Deletion is not damage. RAID protects against a drive dying; it has no opinion about you deleting the wrong file, ransomware, or a fire in the same room. That needs a backup somewhere else.</p>
+    <p class="why is-shown">Pull a drive and press Rebuild: the data comes back, because parity was holding enough information to reconstruct it. Now delete photo 3 and pull a drive and rebuild again - nothing brings that photo back. Deletion is not damage. RAID protects against a drive dying; it has no opinion about you deleting the wrong file, ransomware, or a fire in the same room. That needs a backup somewhere else.</p>
   </section>
 
-  <!-- ============================================================ 08 -->
+  <!-- ============================================================ 11 -->
   <section id="recap" class="beat wrap">
-    <h2><span class="num">08</span> The whole idea</h2>
-    <p class="lead">Redundancy is a budget. Every drive you own gets spent on speed, on safety, or on neither &mdash; never on all three for free.</p>
+    <h2><span class="num">11</span> The whole idea</h2>
+    <p class="lead">Redundancy is a budget. Every drive you own gets spent on speed, on safety, or on neither - never on all three for free.</p>
 
     <div class="recap">
       <article class="recap-card">
@@ -283,7 +355,7 @@
       <article class="recap-card">
         <h3>RAID 10</h3>
         <p class="recap-meta">Mirror pairs &middot; 50% capacity</p>
-        <p>Fast writes and simple rebuilds. Survives one drive per pair &mdash; not two in the same pair.</p>
+        <p>Fast writes and simple rebuilds. Survives one drive per pair - not two in the same pair.</p>
       </article>
       <article class="recap-card recap-card--note">
         <h3>Not a backup</h3>
@@ -299,8 +371,8 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <p><strong>Four Disks</strong> &mdash; an explorable built for the Hack Club Explorables challenge.</p>
-    <p class="foot-meta">No libraries, no trackers, no build step. <a href="https://github.com/BodBalaz/raid-explorable" rel="noopener">Source on GitHub</a> &middot; <span>&copy; <span data-year>2026</span> BodBalaz</span></p>
+    <p><strong>The Principles of RAID</strong> - an explorable built for the Hack Club Explorables challenge.</p>
+    <p class="foot-meta"><a href="https://github.com/BodBalaz/raid-explorable" rel="noopener">Source on GitHub</a> &middot; <span>&copy; <span data-year>2026</span> BodBalaz</span></p>
   </div>
 </footer>
 
