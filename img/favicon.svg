@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="6" fill="#171a1f"/>
+  <rect x="5" y="6" width="5" height="8" rx="1" fill="#5b8ac9"/>
+  <rect x="11.5" y="6" width="5" height="8" rx="1" fill="#5b8ac9"/>
+  <rect x="18" y="6" width="5" height="8" rx="1" fill="#d0972f"/>
+  <rect x="5" y="18" width="5" height="8" rx="1" fill="#5b8ac9"/>
+  <rect x="11.5" y="18" width="5" height="8" rx="1" fill="#d0972f"/>
+  <rect x="18" y="18" width="5" height="8" rx="1" fill="#5b8ac9"/>
+  <rect x="24.5" y="18" width="2.5" height="8" rx="1" fill="#3a424e"/>
+  <rect x="24.5" y="6" width="2.5" height="8" rx="1" fill="#3a424e"/>
+</svg>
