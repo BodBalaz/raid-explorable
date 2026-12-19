@@ -14,8 +14,6 @@
 </head>
 <body>
 
-<a class="skip" href="#hook">Skip to the first chapter</a>
-
 <header class="site-head" id="top">
   <div class="wrap head-inner">
     <a class="brand" href="#top">The Principles of RAID</a>
@@ -36,11 +34,9 @@
 </header>
 
 <header class="hero wrap">
-  <p class="kicker">An explorable about RAID</p>
   <h1>The Principles of RAID</h1>
-  <p class="hero-sub">What RAID actually buys you - and what it costs.</p>
-  <p class="hero-lede">Your photo album lives on a small server: ten photos, four drives. Right now nothing is protecting it. Pull a drive and watch what happens.</p>
-  <p class="hero-legend"><span class="lg lg--data">D</span> data <span class="lg lg--mirror">M</span> mirror copy <span class="lg lg--parity">P</span> parity <span class="lg lg--parity2">Q</span> second parity - click any drive to pull it out</p>
+  <p class="hero-sub">What RAID actually does - and which to choose</p>
+  <p class="hero-legend"><span class="lg lg--data">D</span> data <span class="lg lg--mirror">M</span> mirror copy <span class="lg lg--parity">P</span> parity <span class="lg lg--parity2">Q</span> second parity</p>
 </header>
 
 <noscript>
@@ -49,10 +45,9 @@
 
 <main>
 
-  <!-- ============================================================ 00 -->
+  <!-- ===== The album ===== -->
   <section id="hook" class="beat wrap">
-    <h2><span class="num">00</span> The album (no RAID)</h2>
-    <!-- COPY: rewrite in your own voice -->
+    <h2>The album (no RAID)</h2>
     <p class="lead">Ten photos sit on a four-drive server with no RAID at all. Each drive holds its own photos and nothing else. Pull one out.</p>
 
     <div class="stage">
@@ -60,12 +55,12 @@
       <div data-photos="hook" class="photos-host"></div>
     </div>
 
-    <p class="why is-shown">Nothing was corrupted. Those photos were simply on the drive that died - the other drives never had a copy. Every drive in that rack will fail eventually. The only question is what you still have when it does.</p>
+    <p class="why is-shown">Nothing was corrupted. Those photos were simply on the drive that died - the other drives never had a copy. Every drive in that machine will fail eventually.</p>
   </section>
 
-  <!-- ============================================================ 01 -->
+  <!-- ===== Copies ===== -->
   <section id="copies" class="beat wrap">
-    <h2><span class="num">01</span> Copies (RAID 1)</h2>
+    <h2>Copies (RAID 1)</h2>
     <p class="lead">The obvious fix: add a second drive and write everything to both. A mirror.</p>
     <p class="try">Try it - pull drive 1.</p>
 
@@ -88,7 +83,7 @@
 
   <!-- ============================================================ 02 -->
   <section id="stripes" class="beat wrap">
-    <h2><span class="num">02</span> Stripes (RAID 0)</h2>
+    <h2>Stripes (RAID 0)</h2>
     <p class="lead">If copies cost too much, try the opposite. Split every photo into four pieces, one per drive, and let the drives work at the same time. Four drives, four times the hands.</p>
     <p class="try">Try it - pull drive 1.</p>
 
@@ -111,7 +106,7 @@
 
   <!-- ============================================================ 03 -->
   <section id="parity" class="beat wrap">
-    <h2><span class="num">03</span> The XOR trick (RAID 5)</h2>
+    <h2>The XOR trick (RAID 5)</h2>
     <p class="lead">Here is the strange idea that makes RAID 5 possible: you don't store a copy of anything. You store the <em>answer</em> to a question, and when a block goes missing you work backwards to it.</p>
 
     <div class="xor xor--center" data-xor>
@@ -152,7 +147,7 @@
 
   <!-- ============================================================ 04 -->
   <section id="twice" class="beat wrap">
-    <h2><span class="num">04</span> Two failures (RAID 6)</h2>
+    <h2>Two failures (RAID 6)</h2>
     <p class="lead">One equation survives one unknown. Two independent equations survive two. RAID 6 adds a second check block, Q, on top of P.</p>
     <p class="try">Try it - pull one drive, then a second, then a third.</p>
 
@@ -175,7 +170,7 @@
 
   <!-- ============================================================ 05 -->
   <section id="nested" class="beat wrap">
-    <h2><span class="num">05</span> Mirror pairs (RAID 10)</h2>
+    <h2>Mirror pairs (RAID 10)</h2>
     <p class="lead">The last layout isn't a new idea - it's two of the first ones stacked. Pair the drives into mirrors, then stripe across the pairs. That's RAID 10.</p>
     <p class="try">Try it - pull one drive. Then try a second.</p>
 
@@ -198,7 +193,7 @@
 
   <!-- ============================================================ 06 -->
   <section id="spare" class="beat wrap">
-    <h2><span class="num">06</span> Hot spare</h2>
+    <h2>Hot spare</h2>
     <p class="lead">A hot spare is one extra drive installed and powered on, sitting idle. When a drive dies, the controller rebuilds onto the spare by itself - no trip to the server room.</p>
     <p class="try">Try it - pull drive 2 and wait a moment.</p>
 
@@ -221,7 +216,7 @@
 
   <!-- ============================================================ 07 -->
   <section id="rebuild" class="beat wrap">
-    <h2><span class="num">07</span> The rebuild window</h2>
+    <h2>The rebuild window</h2>
     <p class="lead">Rebuilding a replacement drive takes hours, because every surviving drive has to be read to recompute what was lost. The whole time the array is degraded - one more dead drive away from losing everything.</p>
     <p class="try">Try it - pull drive 2 and press Rebuild. Then pull another drive before the rebuild finishes.</p>
 
@@ -241,7 +236,7 @@
 
   <!-- ============================================================ 08 -->
   <section id="bitrot" class="beat wrap">
-    <h2><span class="num">08</span> Silent corruption</h2>
+    <h2>Silent corruption</h2>
     <p class="lead">RAID assumes a drive either works or is dead. Sometimes a drive keeps answering but quietly returns a wrong bit - bit rot. Parity can notice the mismatch, but it cannot tell whether the data or the parity is the one that rotted.</p>
 
     <div class="xor xor--center" data-rot>
@@ -267,7 +262,7 @@
 
   <!-- ============================================================ 09 -->
   <section id="sandbox" class="beat wrap">
-    <h2><span class="num">09</span> Build your own</h2>
+    <h2>Build your own</h2>
     <p class="lead">You know the pieces now. Pick a layout, pick how many drives you can afford - from 2 up to 12 - and try to break it.</p>
 
     <div class="sandbox">
@@ -312,7 +307,7 @@
 
   <!-- ============================================================ 10 -->
   <section id="backup" class="beat wrap">
-    <h2><span class="num">10</span> RAID is not a backup</h2>
+    <h2>RAID is not a backup</h2>
     <p class="lead">One more thing, and it's the one people get wrong.</p>
 
     <div class="stage">
@@ -328,7 +323,7 @@
 
   <!-- ============================================================ 11 -->
   <section id="recap" class="beat wrap">
-    <h2><span class="num">11</span> The whole idea</h2>
+    <h2>Recap</h2>
     <p class="lead">Redundancy is a budget. Every drive you own gets spent on speed, on safety, or on neither - never on all three for free.</p>
 
     <div class="recap">
