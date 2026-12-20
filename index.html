@@ -76,16 +76,16 @@
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">Dies</button>
       </div>
     </div>
-    <p class="why" data-why hidden>All ten photos are still there, because every one of them existed twice. What you spent is half your capacity: two drives' worth of hardware now holds one drive's worth of photos. And you are down to one copy - pull drive 2 as well and the album goes with it.</p>
+    <p class="why" data-why hidden>All ten photos are still there, because every one of them existed twice. What you spent is half your capacity: two drive's worth of hardware now holds one drives worth of photos. And you are down to one copy - pull drive 2 as well and the album goes with it.</p>
 
     <div data-metrics="mirror" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 02 -->
+  <!-- ===== stripes ===== -->
   <section id="stripes" class="beat wrap">
     <h2>Stripes (RAID 0)</h2>
-    <p class="lead">If copies cost too much, try the opposite. Split every photo into four pieces, one per drive, and let the drives work at the same time. Four drives, four times the hands.</p>
-    <p class="try">Try it - pull drive 1.</p>
+    <p class="lead">If copies cost too much, try the opposite. Split every photo into pieces, one per drive, and let the drives work at the same time. Four drives, four times the speed.</p>
+    <p class="try">Try it - pull a drive.</p>
 
     <div class="stage">
       <div data-rig="stripe"></div>
@@ -99,15 +99,15 @@
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">None of them</button>
       </div>
     </div>
-    <p class="why" data-why hidden>A photo isn't a photo until all four of its pieces are back. One dead drive removes a quarter of every single photo, so all ten are broken - even though three drives are still perfectly healthy. You got all the speed and all the space, and paid with the only thing that mattered.</p>
+    <p class="why" data-why hidden>A photo isn't a photo until all four of its pieces are back. One dead drive removes a quarter of every single photo, so all ten are broken - even though three drives are still perfectly healthy.</p>
 
     <div data-metrics="stripe" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 03 -->
+  <!-- ===== The XOR trick ===== -->
   <section id="parity" class="beat wrap">
     <h2>The XOR trick (RAID 5)</h2>
-    <p class="lead">Here is the strange idea that makes RAID 5 possible: you don't store a copy of anything. You store the <em>answer</em> to a question, and when a block goes missing you work backwards to it.</p>
+    <p class="lead">Here is the strange idea that makes RAID 5 possible: you don't store a copy of anything. <strong>You store the answer</strong> to a question, and when a block goes missing you work backwards to it.</p>
 
     <div class="xor xor--center" data-xor>
       <h3 class="xor-title">A check, not a copy</h3>
@@ -126,7 +126,7 @@
     </div>
 
     <p class="lead">Now put it to work. Four drives: three hold pieces of each photo, the fourth holds a check block for all of them. The check block moves around so no single drive does all the extra work.</p>
-    <p class="try">Try it - pull drive 2, then press Rebuild.</p>
+    <p class="try">Try it - pull a drive, then Rebuild it.</p>
 
     <div class="stage">
       <div data-rig="parity5"></div>
@@ -140,12 +140,12 @@
         <button type="button" class="gate-btn" data-guess="die" aria-pressed="false">No</button>
       </div>
     </div>
-    <p class="why" data-why hidden>The missing piece is recomputed from what's left: XOR the surviving pieces with the check block and the dead drive's block falls out. You kept three drives' worth of space out of four, and survived a failure. One catch - this works for exactly one dead drive. Pull a second and the algebra has nothing left to stand on.</p>
+    <p class="why" data-why hidden>The missing piece is recomputed from what's left: XOR the surviving pieces with the check block and the dead drive's block falls out. You kept three drives worth of space out of four, and survived a failure. One catch - this works for exactly one dead drive.</p>
 
     <div data-metrics="parity5" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 04 -->
+  <!-- ===== Two failures ===== -->
   <section id="twice" class="beat wrap">
     <h2>Two failures (RAID 6)</h2>
     <p class="lead">One equation survives one unknown. Two independent equations survive two. RAID 6 adds a second check block, Q, on top of P.</p>
@@ -168,7 +168,7 @@
     <div data-metrics="parity6" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 05 -->
+  <!-- ===== Mirror pairs ===== -->
   <section id="nested" class="beat wrap">
     <h2>Mirror pairs (RAID 10)</h2>
     <p class="lead">The last layout isn't a new idea - it's two of the first ones stacked. Pair the drives into mirrors, then stripe across the pairs. That's RAID 10.</p>
@@ -191,11 +191,11 @@
     <div data-metrics="nested" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 06 -->
+  <!-- ===== Hot spare ===== -->
   <section id="spare" class="beat wrap">
     <h2>Hot spare</h2>
-    <p class="lead">A hot spare is one extra drive installed and powered on, sitting idle. When a drive dies, the controller rebuilds onto the spare by itself - no trip to the server room.</p>
-    <p class="try">Try it - pull drive 2 and wait a moment.</p>
+    <p class="lead">A hot spare is one extra drive installed and powered on, sitting idle. When a drive dies, the controller rebuilds onto the spare by itself.</p>
+    <p class="try">Try it - pull one drive and wait a moment.</p>
 
     <div class="stage">
       <div data-rig="spare"></div>
@@ -209,16 +209,16 @@
         <button type="button" class="gate-btn" data-guess="manual" aria-pressed="false">You must replace the drive by hand first</button>
       </div>
     </div>
-    <p class="why" data-why hidden>The spare takes over on its own and the array heals without anyone touching a cable. It is not a backup - it is one extra drive waiting to take over. It shortens the time the array spends degraded, but it costs a full drive's worth of hardware that normally sits empty. And it only covers one failure at a time: if a second drive dies before the rebuild finishes, the array still fails.</p>
+    <p class="why" data-why hidden>The spare takes over on its own and the array heals without anyone touching the machine. It is not a backup - it is one extra drive waiting to take over. It shortens the time the array spends degraded, but it costs a full drive's worth of hardware that normally sits empty. And it only covers one failure at a time: if a second drive dies before the rebuild finishes, the array still fails.</p>
 
     <div data-metrics="spare" class="metrics-host"></div>
   </section>
 
-  <!-- ============================================================ 07 -->
+  <!-- ===== The rebuild window ===== -->
   <section id="rebuild" class="beat wrap">
     <h2>The rebuild window</h2>
     <p class="lead">Rebuilding a replacement drive takes hours, because every surviving drive has to be read to recompute what was lost. The whole time the array is degraded - one more dead drive away from losing everything.</p>
-    <p class="try">Try it - pull drive 2 and press Rebuild. Then pull another drive before the rebuild finishes.</p>
+    <p class="try">Try it - pull a drive and press Rebuild. Then pull another drive before the rebuild finishes.</p>
 
     <div class="stage">
       <div data-rig="rebuild"></div>
@@ -234,14 +234,14 @@
     <p class="why is-shown">A RAID 5 rebuild is a race: the surviving drives must all keep working long enough to hand back every block. If one more dies before the rebuild finishes, there is not enough left to reconstruct anything. Bigger drives hold more data and take longer to rebuild, which is why large arrays often use RAID 6 - it survives a second failure during the rebuild - or RAID 10, whose rebuild is a simple copy from a mirror.</p>
   </section>
 
-  <!-- ============================================================ 08 -->
+  <!-- ===== Silent corruption ===== -->
   <section id="bitrot" class="beat wrap">
     <h2>Silent corruption</h2>
     <p class="lead">RAID assumes a drive either works or is dead. Sometimes a drive keeps answering but quietly returns a wrong bit - bit rot. Parity can notice the mismatch, but it cannot tell whether the data or the parity is the one that rotted.</p>
 
     <div class="xor xor--center" data-rot>
-      <h3 class="xor-title">A check can't tell who is lying</h3>
-      <p class="xor-sub"><strong>A</strong> and <strong>B</strong> are 8-bit data blocks; <strong>P</strong> is their parity block, written as <strong>P = A &oplus; B</strong>. Rot a bit in one block and see what the check can - and cannot - tell you.</p>
+      <h3 class="xor-title">A check can't tell who is wrong</h3>
+      <p class="xor-sub"><strong>A</strong> and <strong>B</strong> are 8-bit data blocks; <strong>P</strong> is their parity block, written as <strong>P = A &oplus; B</strong>. Rot a bit in one block and see what the check can and cannot tell you.</p>
       <div class="xor-board">
         <div class="xor-row"><span class="xor-name">A</span><div class="xor-bits" data-rot-bits="a"></div></div>
         <div class="xor-row"><span class="xor-name">B</span><div class="xor-bits" data-rot-bits="b"></div></div>
@@ -260,7 +260,7 @@
     <p class="why is-shown">Detecting damage is not the same as fixing it. If A and P disagree, trusting P works only when P is the healthy block. If P was the one that rotted, repairing A from parity quietly writes a wrong value - and then the check passes again, hiding the damage. That is why serious storage adds more than one check: RAID 6 keeps a second, independent parity block, and filesystems like ZFS store a checksum for every block, so the controller has enough evidence to know which copy to trust.</p>
   </section>
 
-  <!-- ============================================================ 09 -->
+  <!-- ===== Build your own ===== -->
   <section id="sandbox" class="beat wrap">
     <h2>Build your own</h2>
     <p class="lead">You know the pieces now. Pick a layout, pick how many drives you can afford - from 2 up to 12 - and try to break it.</p>
@@ -305,7 +305,7 @@
     <p class="fineprint">Speed numbers are rough multipliers for small random I/O on identical drives; real arrays depend on controllers, caches and workload. Capacity and failure tolerance are exact for these models.</p>
   </section>
 
-  <!-- ============================================================ 10 -->
+  <!-- ===== RAID is not a backup ===== -->
   <section id="backup" class="beat wrap">
     <h2>RAID is not a backup</h2>
     <p class="lead">One more thing, and it's the one people get wrong.</p>
@@ -321,7 +321,7 @@
     <p class="why is-shown">Pull a drive and press Rebuild: the data comes back, because parity was holding enough information to reconstruct it. Now delete photo 3 and pull a drive and rebuild again - nothing brings that photo back. Deletion is not damage. RAID protects against a drive dying; it has no opinion about you deleting the wrong file, ransomware, or a fire in the same room. That needs a backup somewhere else.</p>
   </section>
 
-  <!-- ============================================================ 11 -->
+  <!-- ===== Recap ===== -->
   <section id="recap" class="beat wrap">
     <h2>Recap</h2>
     <p class="lead">Redundancy is a budget. Every drive you own gets spent on speed, on safety, or on neither - never on all three for free.</p>
@@ -366,8 +366,8 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <p><strong>The Principles of RAID</strong> - an explorable built for the Hack Club Explorables challenge.</p>
-    <p class="foot-meta"><a href="https://github.com/BodBalaz/raid-explorable" rel="noopener">Source on GitHub</a> &middot; <span>&copy; <span data-year>2026</span> BodBalaz</span></p>
+    <p><strong>The Principles of RAID</strong></p>
+    <p class="foot-meta"><a href="https://github.com/BodBalaz/raid-explorable" rel="noopener">Source on GitHub</a></p>
   </div>
 </footer>
 
